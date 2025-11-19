@@ -1,0 +1,51 @@
+CREATE DATABASE kontrol;
+use kontrol;
+
+CREATE TABLE users (
+    id SERIAL PRIMARY KEY,
+    login VARCHAR(50) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(20) CHECK (role IN ('user', 'operator', 'master')) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE tickets (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER REFERENCES users(id),
+    operator_id INTEGER REFERENCES users(id),
+    master_id INTEGER REFERENCES users(id),
+    equipment_type VARCHAR(100) NOT NULL,
+    model VARCHAR(100),
+    problem_description TEXT,
+    client_name VARCHAR(100) NOT NULL,
+    client_phone VARCHAR(20),
+    status VARCHAR(50) DEFAULT 'новый',
+    priority VARCHAR(20) DEFAULT 'средний',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE ticket_messages (
+    id SERIAL PRIMARY KEY,
+    ticket_id INTEGER REFERENCES tickets(id) ON DELETE CASCADE,
+    user_id INTEGER REFERENCES users(id),
+    message TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE ticket_attachments (
+    id SERIAL PRIMARY KEY,
+    ticket_id INTEGER REFERENCES tickets(id) ON DELETE CASCADE,
+    file_path VARCHAR(500) NOT NULL,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO users (login, password_hash, role) VALUES
+('user1', md5('user1'), 'user'),
+('user2', md5('user2'), 'user'),
+('user3', md5('user3'), 'user'),
+('operator1', md5('operator1'), 'operator'),
+('operator2', md5('operator2'), 'operator'),
+('master1', md5('master1'), 'master'),
+('master2', md5('master2'), 'master'),
+('admin', md5('admin'), 'operator');
